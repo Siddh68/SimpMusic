@@ -262,6 +262,13 @@ import simpmusic.composeapp.generated.resources.dj_intensity_smooth
 import simpmusic.composeapp.generated.resources.dj_skip_transitions
 import simpmusic.composeapp.generated.resources.dj_smart_order
 import simpmusic.composeapp.generated.resources.dj_smart_order_description
+import simpmusic.composeapp.generated.resources.dj_style
+import simpmusic.composeapp.generated.resources.dj_style_auto
+import simpmusic.composeapp.generated.resources.dj_style_blend
+import simpmusic.composeapp.generated.resources.dj_style_break
+import simpmusic.composeapp.generated.resources.dj_style_echo
+import simpmusic.composeapp.generated.resources.dj_style_filter
+import simpmusic.composeapp.generated.resources.dj_style_roll
 import simpmusic.composeapp.generated.resources.dj_skip_transitions_description
 import simpmusic.composeapp.generated.resources.custom_ai_model_id
 import simpmusic.composeapp.generated.resources.custom_color
@@ -1717,6 +1724,40 @@ fun SettingScreen(
                                 smallSubtitle = true,
                                 switch = (djSmartOrder to { viewModel.setDjSmartOrder(it) }),
                                 isEnable = !castState.isRemote,
+                            )
+                            // Which transition style the iOS renderer plays (DjStyle), or automatic.
+                            val djStyle by viewModel.djStyle.collectAsStateWithLifecycle()
+                            val styleOptions =
+                                listOf(
+                                    "AUTO" to stringResource(Res.string.dj_style_auto),
+                                    "BLEND" to stringResource(Res.string.dj_style_blend),
+                                    "ROLL" to stringResource(Res.string.dj_style_roll),
+                                    "BREAK" to stringResource(Res.string.dj_style_break),
+                                    "ECHO" to stringResource(Res.string.dj_style_echo),
+                                    "FILTER" to stringResource(Res.string.dj_style_filter),
+                                )
+                            SettingItem(
+                                title = stringResource(Res.string.dj_style),
+                                subtitle = styleOptions.firstOrNull { it.first == djStyle }?.second ?: styleOptions[0].second,
+                                smallSubtitle = true,
+                                isEnable = !castState.isRemote,
+                                onClick = {
+                                    viewModel.setAlertData(
+                                        SettingAlertState(
+                                            title = runBlocking { getString(Res.string.dj_style) },
+                                            selectOne =
+                                                SettingAlertState.SelectData(
+                                                    listSelect = styleOptions.map { (key, label) -> (key == djStyle) to label },
+                                                ),
+                                            confirm =
+                                                runBlocking { getString(Res.string.change) } to { state ->
+                                                    val picked = state.selectOne?.getSelected()
+                                                    viewModel.setDjStyle(styleOptions.firstOrNull { it.second == picked }?.first ?: "AUTO")
+                                                },
+                                            dismiss = runBlocking { getString(Res.string.cancel) },
+                                        ),
+                                    )
+                                },
                             )
                         }
                         // Desktop-only knobs: iOS plays one pre-rendered transition style (DjTransitionRenderer).

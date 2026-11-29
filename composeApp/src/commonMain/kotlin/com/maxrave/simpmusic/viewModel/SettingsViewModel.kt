@@ -178,6 +178,10 @@ class SettingsViewModel(
     val crossfadeDjMode: StateFlow<Boolean> = _crossfadeDjMode
     private val _djSmartOrder = MutableStateFlow<Boolean>(true)
     val djSmartOrder: StateFlow<Boolean> = _djSmartOrder
+
+    /** iOS DJ transition style: AUTO or a DjStyle name. */
+    private val _djStyle = MutableStateFlow("AUTO")
+    val djStyle: StateFlow<String> = _djStyle
     private val _crossfadeSkipAlbum = MutableStateFlow<Boolean>(false)
     val crossfadeSkipAlbum: StateFlow<Boolean> = _crossfadeSkipAlbum
 
@@ -335,6 +339,7 @@ class SettingsViewModel(
         getCrossfadeDuration()
         getCrossfadeDjMode()
         getDjSmartOrder()
+        getDjStyle()
         getCrossfadeSkipAlbum()
         getDjSettings()
         getAutoDownloadLikedSongs()
@@ -507,6 +512,16 @@ class SettingsViewModel(
                 _djSmartOrder.value = enabled == DataStoreManager.TRUE
             }
         }
+    }
+
+    private fun getDjStyle() {
+        viewModelScope.launch {
+            dataStoreManager.djStyle.collect { _djStyle.value = it }
+        }
+    }
+
+    fun setDjStyle(style: String) {
+        viewModelScope.launch { dataStoreManager.setDjStyle(style) }
     }
 
     fun setDjSmartOrder(enabled: Boolean) {
