@@ -263,6 +263,8 @@ import simpmusic.composeapp.generated.resources.dj_skip_transitions
 import simpmusic.composeapp.generated.resources.dj_smart_order
 import simpmusic.composeapp.generated.resources.dj_smart_order_description
 import simpmusic.composeapp.generated.resources.dj_style
+import simpmusic.composeapp.generated.resources.spatial_audio_8d
+import simpmusic.composeapp.generated.resources.spatial_audio_8d_description
 import simpmusic.composeapp.generated.resources.dj_style_auto
 import simpmusic.composeapp.generated.resources.dj_style_blend
 import simpmusic.composeapp.generated.resources.dj_style_break
@@ -1626,6 +1628,16 @@ fun SettingScreen(
                     )
                 }
                 // Crossfade (all platforms)
+                // iOS: 8D audio, applied live by the Swift player (SpatialAudio.swift).
+                if (isIos) {
+                    val spatialAudio by viewModel.spatialAudio.collectAsStateWithLifecycle()
+                    SettingItem(
+                        title = stringResource(Res.string.spatial_audio_8d),
+                        subtitle = stringResource(Res.string.spatial_audio_8d_description),
+                        smallSubtitle = true,
+                        switch = (spatialAudio to { viewModel.setSpatialAudio(it) }),
+                    )
+                }
                 SettingItem(
                     title = stringResource(Res.string.crossfade),
                     subtitle =

@@ -135,6 +135,7 @@ import com.maxrave.simpmusic.ui.icon.Close
 import com.maxrave.simpmusic.ui.icon.GraphicEq
 import com.maxrave.simpmusic.ui.icon.History
 import com.maxrave.simpmusic.ui.icon.Search
+import com.maxrave.simpmusic.ui.icon.MoreVert
 import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.navigation.destination.home.MoodDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.AlbumDestination
@@ -483,6 +484,13 @@ fun SearchScreen(
                                                 ),
                                             )
                                         }
+                                    }
+                                },
+                                onMoreClick = { item ->
+                                    val track = (item as? SongsResult)?.toTrack() ?: (item as? VideosResult)?.toTrack()
+                                    if (track != null) {
+                                        focusManager.clearFocus()
+                                        onMoreClick(track.toSongEntity())
                                     }
                                 },
                             )
@@ -1249,6 +1257,8 @@ fun SearchScreen(
 fun SuggestItemRow(
     searchResult: SearchResultType,
     onItemClick: (SearchResultType) -> Unit,
+    /** Songs and videos only: opens the song menu (queue, download, playlist, share...). */
+    onMoreClick: ((SearchResultType) -> Unit)? = null,
 ) {
     Row(
         modifier =
@@ -1372,6 +1382,15 @@ fun SuggestItemRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (onMoreClick != null && (searchResult is SongsResult || searchResult is VideosResult)) {
+            IconButton(onClick = { onMoreClick(searchResult) }) {
+                Icon(
+                    imageVector = SimpIcons.MoreVert,
+                    contentDescription = "More options",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }

@@ -91,6 +91,9 @@ final class PlayerEngine: Sendable {
 
     func setListener(listener: any PlayerEngineListener) { onMain { $0.listener = listener } }
 
+    /// 8D audio on every audio player, now and later (SpatialAudio.swift). Any thread.
+    func setSpatialAudio(enabled: Bool) { onMain { $0.setSpatialAudio(enabled) } }
+
     func releaseAll() { onMain { $0.releaseAll() } }
 
     // MARK: -

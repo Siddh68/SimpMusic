@@ -121,6 +121,16 @@ final class PlayerEngineCore {
         deactivateSession()
     }
 
+    // MARK: 8D
+
+    func setSpatialAudio(_ enabled: Bool) {
+        SpatialAudio.target = enabled ? 1 : 0
+        guard enabled else { return }
+        for e in entries.values where !e.video && !e.live {
+            if let item = e.item { SpatialAudio.attach(to: item) }
+        }
+    }
+
     // MARK: load
 
     func load(_ handle: Int32, url: String, headers: [String: String], startMs: Int64, autoPlay: Bool, live: Bool) {
@@ -147,6 +157,7 @@ final class PlayerEngineCore {
         // Speed changes keep pitch; spectral is the high-quality algorithm for music.
         item.audioTimePitchAlgorithm = .spectral
         e.item = item
+        if SpatialAudio.isOn && !e.video && !live { SpatialAudio.attach(to: item) }
 
         let start = max(startMs, 0)
         e.wantsPlay = autoPlay

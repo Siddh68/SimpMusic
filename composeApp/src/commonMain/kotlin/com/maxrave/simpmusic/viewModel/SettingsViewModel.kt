@@ -180,6 +180,9 @@ class SettingsViewModel(
     val djSmartOrder: StateFlow<Boolean> = _djSmartOrder
 
     /** iOS DJ transition style: AUTO or a DjStyle name. */
+    private val _spatialAudio = MutableStateFlow(false)
+    val spatialAudio: StateFlow<Boolean> = _spatialAudio
+
     private val _djStyle = MutableStateFlow("AUTO")
     val djStyle: StateFlow<String> = _djStyle
     private val _crossfadeSkipAlbum = MutableStateFlow<Boolean>(false)
@@ -518,6 +521,13 @@ class SettingsViewModel(
         viewModelScope.launch {
             dataStoreManager.djStyle.collect { _djStyle.value = it }
         }
+        viewModelScope.launch {
+            dataStoreManager.spatialAudio.collect { _spatialAudio.value = it == DataStoreManager.TRUE }
+        }
+    }
+
+    fun setSpatialAudio(enabled: Boolean) {
+        viewModelScope.launch { dataStoreManager.setSpatialAudio(enabled) }
     }
 
     fun setDjStyle(style: String) {

@@ -605,6 +605,8 @@
     <string name="crossfade_dj_mode_description">Mix songs like a DJ: beat-matched blends, filter sweeps, echo-outs and more, picked for each pair of songs from their tempo, key and structure.</string>
     <string name="dj_smart_order">Smart order</string>
     <string name="dj_smart_order_description">Pick the next song from the next few in the queue so that tempo, key and energy mix well.</string>
+    <string name="spatial_audio_8d">8D audio</string>
+    <string name="spatial_audio_8d_description">The music slowly circles around your head. Use headphones.</string>
     <string name="dj_style">DJ style</string>
     <string name="dj_style_auto">Auto (picks per song)</string>
     <string name="dj_style_blend">Blend</string>

@@ -17,6 +17,7 @@ import com.maxrave.domain.manager.DataStoreManager.Values.YOUTUBE
 import com.maxrave.domain.mediaservice.handler.DownloadHandler
 import com.maxrave.domain.mediaservice.handler.PlaylistType
 import com.maxrave.domain.mediaservice.handler.QueueData
+import com.maxrave.domain.mediaservice.handler.addToQueueBlock
 import com.maxrave.domain.mediaservice.handler.SleepTimerState
 import com.maxrave.domain.repository.LocalPlaylistRepository
 import com.maxrave.domain.repository.PlaylistRepository
@@ -34,6 +35,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.lastOrNull
 import kotlinx.coroutines.flow.singleOrNull
 import kotlinx.coroutines.flow.update
@@ -338,7 +340,23 @@ class NowPlayingBottomSheetViewModel(
 
                 is NowPlayingBottomSheetUIEvent.AddToQueue -> {
                     val songEntity = songRepository.getSongById(songUIState.videoId).singleOrNull() ?: return@launch
-                    mediaPlayerHandler.loadMoreCatalog(arrayListOf(songEntity.toTrack()), isAddToQueue = true)
+                    val endless = dataStoreManager.endlessQueue.first() == DataStoreManager.TRUE
+                    if (mediaPlayerHandler.queueData.value.addToQueueBlock(endless) != null) {
+                        // A radio (or endless) queue never ends, so "the end" is never reached.
+                        // Queue it the Spotify way instead: up next, after the songs already
+                        // queued like this during the current track, in the order they were added.
+                        val nowId = mediaPlayerHandler.nowPlaying.value?.mediaId
+                        if (UpNextQueue.anchor != nowId) {
+                            UpNextQueue.anchor = nowId
+                            UpNextQueue.count = 0
+                        }
+                        mediaPlayerHandler.playNext(songEntity.toTrack())
+                        val next = mediaPlayerHandler.currentSongIndex() + 1
+                        for (i in 0 until UpNextQueue.count) mediaPlayerHandler.moveItemDown(next + i)
+                        UpNextQueue.count++
+                    } else {
+                        mediaPlayerHandler.loadMoreCatalog(arrayListOf(songEntity.toTrack()), isAddToQueue = true)
+                    }
                     makeToast(getString(Res.string.added_to_queue))
                 }
 
@@ -473,4 +491,10 @@ sealed class NowPlayingBottomSheetUIEvent {
     ) : NowPlayingBottomSheetUIEvent()
 
     data object Share : NowPlayingBottomSheetUIEvent()
+}
+
+/** Songs queued into a never-ending queue since [anchor] (the track then playing) started. */
+private object UpNextQueue {
+    var anchor: String? = null
+    var count = 0
 }

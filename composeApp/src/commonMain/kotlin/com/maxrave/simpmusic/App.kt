@@ -73,6 +73,7 @@ import com.maxrave.simpmusic.expect.openUrl
 import com.maxrave.simpmusic.expect.ui.layerBackdrop
 import com.maxrave.simpmusic.expect.ui.rememberBackdrop
 import com.maxrave.simpmusic.extension.copy
+import com.maxrave.simpmusic.ui.component.DownloadProgressStrip
 import com.maxrave.simpmusic.ui.component.AppBottomNavigationBar
 import com.maxrave.simpmusic.ui.component.AppNavigationRail
 import com.maxrave.simpmusic.ui.component.DesktopSidebar
@@ -570,6 +571,8 @@ fun App(
                         // always-open flat bar under its own one.
                         val useFoldingBar = getPlatform() != Platform.Desktop || isLiquidGlassEnabled == TRUE
                         Column {
+                            // Live download progress (percent, MB, speed), above the mini player.
+                            DownloadProgressStrip()
                             AnimatedVisibility(
                                 isShowMiniPlayer && !useFoldingBar && isLiquidGlassEnabled == DataStoreManager.FALSE,
                                 enter = fadeIn() + slideInHorizontally(),
