@@ -231,75 +231,7 @@ internal inline fun <reified T> GridLibraryPlaylist(
                             return@items
                         }
                         HomeItemContentPlaylist(
-                            onClick = {
-                                when (item) {
-                                    is ChartItem -> {
-                                        navController.navigate(
-                                            PlaylistDestination(
-                                                playlistId = item.ytPlaylistId,
-                                                isYourYouTubePlaylist = false,
-                                            ),
-                                        )
-                                    }
-
-                                    is LocalPlaylistEntity -> {
-                                        navController.navigate(
-                                            LocalPlaylistDestination(
-                                                item.id,
-                                            ),
-                                        )
-                                    }
-
-                                    is PlaylistsResult -> {
-                                        navController.navigate(
-                                            PlaylistDestination(
-                                                item.browseId,
-                                                isYourYouTubePlaylist = true,
-                                            ),
-                                        )
-                                    }
-
-                                    is AlbumEntity -> {
-                                        navController.navigate(
-                                            AlbumDestination(
-                                                item.browseId,
-                                            ),
-                                        )
-                                    }
-
-                                    is PlaylistEntity -> {
-                                        navController.navigate(
-                                            PlaylistDestination(
-                                                item.id,
-                                            ),
-                                        )
-                                    }
-
-                                    is PodcastsEntity -> {
-                                        navController.navigate(
-                                            PodcastDestination(
-                                                podcastId = item.podcastId,
-                                            ),
-                                        )
-                                    }
-
-                                    // The recap is not a stored playlist — it is a query over
-                                    // `playback_event` — so it opens the dynamic playlist screen,
-                                    // which rebuilds it from the year and month carried here.
-                                    is MonthlyRecapItem -> {
-                                        navController.navigate(
-                                            LibraryDynamicPlaylistDestination(
-                                                type =
-                                                    LibraryDynamicPlaylistType
-                                                        .MonthlyRecap(
-                                                            year = item.year,
-                                                            month = item.month,
-                                                        ).toStringParams(),
-                                            ),
-                                        )
-                                    }
-                                }
-                            },
+                            onClick = { openLibraryPlaylist(navController, item) },
                             data = item,
                             thumbSize = 132.dp,
                             // The cell decides the width now, so the artwork follows it instead of
@@ -347,6 +279,80 @@ internal inline fun <reified T> GridLibraryPlaylist(
                     )
                 }
             }
+        }
+    }
+}
+
+/** Opens a Library playlist-like item (local, YouTube, saved album, chart, podcast, recap). */
+fun openLibraryPlaylist(
+    navController: NavController,
+    item: PlaylistType,
+) {
+    when (item) {
+        is ChartItem -> {
+            navController.navigate(
+                PlaylistDestination(
+                    playlistId = item.ytPlaylistId,
+                    isYourYouTubePlaylist = false,
+                ),
+            )
+        }
+
+        is LocalPlaylistEntity -> {
+            navController.navigate(
+                LocalPlaylistDestination(
+                    item.id,
+                ),
+            )
+        }
+
+        is PlaylistsResult -> {
+            navController.navigate(
+                PlaylistDestination(
+                    item.browseId,
+                    isYourYouTubePlaylist = true,
+                ),
+            )
+        }
+
+        is AlbumEntity -> {
+            navController.navigate(
+                AlbumDestination(
+                    item.browseId,
+                ),
+            )
+        }
+
+        is PlaylistEntity -> {
+            navController.navigate(
+                PlaylistDestination(
+                    item.id,
+                ),
+            )
+        }
+
+        is PodcastsEntity -> {
+            navController.navigate(
+                PodcastDestination(
+                    podcastId = item.podcastId,
+                ),
+            )
+        }
+
+        // The recap is not a stored playlist — it is a query over
+        // `playback_event` — so it opens the dynamic playlist screen,
+        // which rebuilds it from the year and month carried here.
+        is MonthlyRecapItem -> {
+            navController.navigate(
+                LibraryDynamicPlaylistDestination(
+                    type =
+                        LibraryDynamicPlaylistType
+                            .MonthlyRecap(
+                                year = item.year,
+                                month = item.month,
+                            ).toStringParams(),
+                ),
+            )
         }
     }
 }

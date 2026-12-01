@@ -74,6 +74,8 @@ import com.maxrave.simpmusic.expect.ui.layerBackdrop
 import com.maxrave.simpmusic.expect.ui.rememberBackdrop
 import com.maxrave.simpmusic.extension.copy
 import com.maxrave.simpmusic.ui.component.DownloadProgressStrip
+import com.maxrave.simpmusic.ui.component.DownloadSuggestionHost
+import com.maxrave.simpmusic.live.LiveNoticesHost
 import com.maxrave.simpmusic.ui.component.AppBottomNavigationBar
 import com.maxrave.simpmusic.ui.component.AppNavigationRail
 import com.maxrave.simpmusic.ui.component.DesktopSidebar
@@ -881,6 +883,11 @@ fun App(
                         }
                     }
                 }
+
+                // "You love this song — download it?" after repeated plays.
+                DownloadSuggestionHost()
+                // Signed live content from GitHub: announcements and the new-version notice.
+                LiveNoticesHost()
 
                 if (sleepTimerState.isDone) {
                     Logger.w("MainActivity", "Sleep Timer Done: $sleepTimerState")

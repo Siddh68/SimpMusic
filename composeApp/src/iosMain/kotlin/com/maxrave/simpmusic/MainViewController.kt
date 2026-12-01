@@ -3,7 +3,9 @@ package com.maxrave.simpmusic
 import androidx.compose.ui.window.ComposeUIViewController
 import com.eygraber.uri.Uri
 import com.maxrave.domain.data.model.intent.GenericIntent
+import com.maxrave.domain.live.LiveConfigSignature
 import com.maxrave.domain.mediaservice.player.ios.NativePlayerEngine
+import com.maxrave.domain.mediaservice.player.ios.NativeSignatureVerifier
 import com.maxrave.simpmusic.viewModel.SharedViewModel
 import org.koin.mp.KoinPlatform
 import com.maxrave.domain.mediaservice.player.ios.NativePlayerRegistry
@@ -28,6 +30,14 @@ fun MainViewController(): UIViewController {
  */
 fun registerNativePlayerEngine(engine: NativePlayerEngine) {
     NativePlayerRegistry.engine = engine
+}
+
+/**
+ * Called by the Swift app at launch: the CryptoKit Ed25519 check that live content from GitHub
+ * must pass before it is applied (LiveConfig).
+ */
+fun registerSignatureVerifier(verifier: NativeSignatureVerifier) {
+    LiveConfigSignature.verify = { key, message, signature -> verifier.verifyEd25519(key, message, signature) }
 }
 
 /**

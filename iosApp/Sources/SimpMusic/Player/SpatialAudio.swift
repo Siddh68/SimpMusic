@@ -15,6 +15,17 @@ enum SpatialAudio {
     /// 0 or 1, read by every tap on the audio thread.
     nonisolated(unsafe) static var target: Float = 0
 
+    /// The path (live config can change it): seconds per turn, seconds per rise-and-dip, degrees.
+    nonisolated(unsafe) static var period: Double = 8
+    nonisolated(unsafe) static var elevationPeriod: Double = 11
+    nonisolated(unsafe) static var elevationRange: Double = 50
+
+    static func setPath(period: Double, elevationPeriod: Double, elevationRange: Double) {
+        Self.period = min(max(period, 2), 60)
+        Self.elevationPeriod = min(max(elevationPeriod, 2), 120)
+        Self.elevationRange = min(max(elevationRange, 0), 80)
+    }
+
     static var isOn: Bool { target > 0 }
 
     /// Adds the 8D tap to `item` once its audio track is known. Main actor, idempotent.
@@ -57,6 +68,9 @@ enum SpatialAudio {
                 let box = Unmanaged<TapBox>.fromOpaque(MTAudioProcessingTapGetStorage(tap)).takeUnretainedValue()
                 guard box.usable, let processor = box.processor else { return }
                 processor.target = SpatialAudio.target
+                processor.period = SpatialAudio.period
+                processor.elevationPeriod = SpatialAudio.elevationPeriod
+                processor.elevationRange = SpatialAudio.elevationRange
                 let buffers = UnsafeMutableAudioBufferListPointer(bufferList)
                 let count = Int(framesOut.pointee)
                 let clock = CACurrentMediaTime()

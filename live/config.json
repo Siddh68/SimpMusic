@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "announcement": {
+    "id": "live-updates-on",
+    "title": "Live updates are on",
+    "text": "SimpMusic can now get new DJ styles, sound settings and news without reinstalling. This message came from GitHub, signed and checked on your phone."
+  },
+  "latestBuild": {
+    "build": 2,
+    "name": "SimpMusic iOS build 2",
+    "notes": "One-page Library, a DJ that learns, download prompt, live updates.",
+    "url": "https://github.com/Siddh68/SimpMusic/releases"
+  },
+  "dj": {
+    "styleWeights": {},
+    "recipes": [],
+    "eightD": { "period": 8, "elevationPeriod": 11, "elevationRange": 50 }
+  },
+  "flags": {}
+}

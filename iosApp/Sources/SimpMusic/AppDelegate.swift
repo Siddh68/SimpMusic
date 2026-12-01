@@ -14,6 +14,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         // Before the scene creates MainViewController(): Koin builds the player at startup and
         // reads the engine from the registry.
         MainViewControllerKt.registerNativePlayerEngine(engine: KotlinPlayerBridge(engine: PlayerEngine.shared))
+        MainViewControllerKt.registerSignatureVerifier(verifier: CryptoVerifier())
         return true
     }
 

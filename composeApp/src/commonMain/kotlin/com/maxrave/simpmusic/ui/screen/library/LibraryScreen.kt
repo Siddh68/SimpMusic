@@ -83,6 +83,7 @@ import com.maxrave.simpmusic.ui.component.RippleIconButton
 import com.maxrave.simpmusic.ui.component.selection.SelectedSongsBottomSheet
 import com.maxrave.simpmusic.ui.component.selection.SongSelectionTopAppBar
 import com.maxrave.simpmusic.ui.component.selection.rememberSongSelectionState
+import com.maxrave.simpmusic.ui.icon.ArrowBackIosNew
 import com.maxrave.simpmusic.ui.icon.Download
 import com.maxrave.simpmusic.ui.icon.Groups
 import com.maxrave.simpmusic.ui.icon.PeopleAlt
@@ -179,7 +180,6 @@ fun LibraryScreen(
         viewModel.getRecentlyAdded()
     }
 
-    val chipRowState = rememberScrollState()
     val currentFilter by viewModel.currentScreen.collectAsStateWithLifecycle()
     // A chip asked for by a deep link (simpmusic://library?tab=…), applied once and cleared.
     val libraryTabRequest by sharedViewModel.libraryTabRequest.collectAsStateWithLifecycle()
@@ -208,6 +208,11 @@ fun LibraryScreen(
             LibraryChipType.YOUR_LIBRARY -> {
                 viewModel.getCanvasSong()
                 viewModel.getRecentlyAdded()
+                // The one-page Library shows every list as a row, so all of them load here.
+                viewModel.getLocalPlaylist()
+                viewModel.getDownloadedPlaylist()
+                viewModel.getPlaylistFavorite()
+                if (loggedIn && youTubePlaylist.data.isNullOrEmpty()) viewModel.getYouTubePlaylist()
             }
 
             LibraryChipType.LOCAL_PLAYLIST -> {
@@ -285,6 +290,43 @@ fun LibraryScreen(
                         item {
                             LibraryTilingBox(navController, libraryOverview, cachedPreview)
                         }
+                        // One page: every list is a row here, local playlists first; "See all"
+                        // opens the full grid (with a back arrow) instead of a sideways tab row.
+                        item(key = "shelf_local") {
+                            LibraryShelf(
+                                title = stringResource(Res.string.your_playlists),
+                                data = yourLocalPlaylist,
+                                navController = navController,
+                                onSeeAll = { viewModel.setCurrentScreen(LibraryChipType.LOCAL_PLAYLIST) },
+                                onCreate = { showAddSheet = true },
+                            )
+                        }
+                        item(key = "shelf_downloaded") {
+                            LibraryShelf(
+                                title = stringResource(Res.string.downloaded_playlists),
+                                data = downloadedPlaylist,
+                                navController = navController,
+                                onSeeAll = { viewModel.setCurrentScreen(LibraryChipType.DOWNLOADED_PLAYLIST) },
+                            )
+                        }
+                        item(key = "shelf_favorite") {
+                            LibraryShelf(
+                                title = stringResource(Res.string.favorite_playlists),
+                                data = favoritePlaylist,
+                                navController = navController,
+                                onSeeAll = { viewModel.setCurrentScreen(LibraryChipType.FAVORITE_PLAYLIST) },
+                            )
+                        }
+                        if (loggedIn) {
+                            item(key = "shelf_youtube") {
+                                LibraryShelf(
+                                    title = stringResource(Res.string.your_youtube_playlists),
+                                    data = youTubePlaylist,
+                                    navController = navController,
+                                    onSeeAll = { viewModel.setCurrentScreen(LibraryChipType.YOUTUBE_MUSIC_PLAYLIST) },
+                                )
+                            }
+                        }
 
                         // The reading is drawn from playback_event, so the card follows the same
                         // setting the Wrapped chip and the Analytics tab do.
@@ -330,6 +372,18 @@ fun LibraryScreen(
                                     ),
                                 navController = navController,
                                 selectionState = selectionState,
+                            )
+                        }
+                        item(key = "more") {
+                            val charts = stringResource(Res.string.simpmusic_charts)
+                            val wrapped = stringResource(Res.string.wrapped)
+                            val podcasts = stringResource(Res.string.favorite_podcasts)
+                            LibraryMoreRow(
+                                buildList {
+                                    add(charts to { viewModel.setCurrentScreen(LibraryChipType.CHART) })
+                                    if (localTrackingEnabled) add(wrapped to { viewModel.setCurrentScreen(LibraryChipType.WRAPPED) })
+                                    add(podcasts to { viewModel.setCurrentScreen(LibraryChipType.FAVORITE_PODCAST) })
+                                },
                             )
                         }
                         item {
@@ -463,8 +517,17 @@ fun LibraryScreen(
                     containerColor = Color.Transparent,
                 ),
             navigationIcon = {
+                if (currentFilter != LibraryChipType.YOUR_LIBRARY) {
+                    androidx.compose.material3.IconButton(onClick = { viewModel.setCurrentScreen(LibraryChipType.YOUR_LIBRARY) }) {
+                        androidx.compose.material3.Icon(
+                            SimpIcons.ArrowBackIosNew,
+                            contentDescription = "Back to Library",
+                            tint = MaterialTheme.colorScheme.onBackground,
+                        )
+                    }
+                }
                 AnimatedVisibility(
-                    !accountThumbnail.isNullOrEmpty(),
+                    currentFilter == LibraryChipType.YOUR_LIBRARY && !accountThumbnail.isNullOrEmpty(),
                     modifier = Modifier.padding(horizontal = 12.dp),
                     enter = fadeIn() + expandHorizontally(),
                     exit = fadeOut() + shrinkVertically(),
@@ -522,49 +585,6 @@ fun LibraryScreen(
                 containerColor = Color.Transparent,
                 contentColor = MaterialTheme.colorScheme.onBackground,
             )
-        }
-        Row(
-            modifier =
-                Modifier
-                    .horizontalScroll(chipRowState)
-                    .padding(horizontal = 15.dp)
-                    .padding(bottom = 8.dp)
-                    .background(Color.Transparent),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            LibraryChipType.entries.forEach { type ->
-                // Mix for you left this row for a tab of its own.
-                if (type == LibraryChipType.YOUTUBE_MIX_FOR_YOU) {
-                    return@forEach
-                }
-                if (type == LibraryChipType.YOUTUBE_MUSIC_PLAYLIST && !loggedIn) {
-                    return@forEach
-                }
-                // Nothing to recap without the plays — gated exactly as the YouTube chip above
-                // is gated on being logged in.
-                if (type == LibraryChipType.WRAPPED && !localTrackingEnabled) {
-                    return@forEach
-                }
-                Chip(
-                    isAnimated = false,
-                    isSelected = type == currentFilter,
-                    text =
-                        when (type) {
-                            LibraryChipType.YOUR_LIBRARY -> stringResource(Res.string.your_library)
-                            LibraryChipType.YOUTUBE_MUSIC_PLAYLIST -> stringResource(Res.string.your_youtube_playlists)
-                            LibraryChipType.YOUTUBE_MIX_FOR_YOU -> stringResource(Res.string.mix_for_you)
-                            LibraryChipType.LOCAL_PLAYLIST -> stringResource(Res.string.your_playlists)
-                            LibraryChipType.FAVORITE_PLAYLIST -> stringResource(Res.string.favorite_playlists)
-                            LibraryChipType.DOWNLOADED_PLAYLIST -> stringResource(Res.string.downloaded_playlists)
-                            LibraryChipType.FAVORITE_PODCAST -> stringResource(Res.string.favorite_podcasts)
-                            LibraryChipType.CHART -> stringResource(Res.string.simpmusic_charts)
-                            LibraryChipType.WRAPPED -> stringResource(Res.string.wrapped)
-                        },
-                    backdrop = chipBackdrop,
-                ) {
-                    viewModel.setCurrentScreen(type)
-                }
-            }
         }
         if (showSelectionSheet) {
             val selectedIds = selectionState.selected.toList()

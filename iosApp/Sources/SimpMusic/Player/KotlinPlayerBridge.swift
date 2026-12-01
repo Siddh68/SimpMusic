@@ -65,6 +65,10 @@ final class KotlinPlayerBridge: NSObject, DomainNativePlayerEngine, Sendable {
     func releaseAll() { engine.releaseAll() }
 
     func setSpatialAudio(enabled: Bool) { engine.setSpatialAudio(enabled: enabled) }
+
+    func setSpatialParams(period: Double, elevationPeriod: Double, elevationRange: Double) {
+        SpatialAudio.setPath(period: period, elevationPeriod: elevationPeriod, elevationRange: elevationRange)
+    }
 }
 
 /// The Kotlin listener seen through the engine's main-actor listener protocol.
