@@ -2,6 +2,8 @@ package com.maxrave.simpmusic.ui.screen.library
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -75,17 +77,23 @@ fun LibraryShelf(
 }
 
 /** The less-used Library lists, as one row of small buttons at the bottom of the page. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LibraryMoreRow(entries: List<Pair<String, () -> Unit>>) {
     if (entries.isEmpty()) return
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
         Text("More", style = typo().titleMedium)
-        Row(
+        // Wraps onto a second line instead of squeezing a chip until its label breaks one
+        // letter per line (which "Favorite podcasts" did on a phone).
+        FlowRow(
             Modifier.padding(top = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             entries.forEach { (label, onClick) ->
-                AssistChip(onClick = onClick, label = { Text(label, style = typo().labelMedium) })
+                AssistChip(
+                    onClick = onClick,
+                    label = { Text(label, style = typo().labelMedium, maxLines = 1, softWrap = false) },
+                )
             }
         }
     }
